@@ -1,0 +1,23 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019
+    container_name: sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "12345"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - sqlserver
+    environment:
+      DB_URL: "Server=sqlserver,1433;Database=horseRacing;User Id=sa;Password=12345;TrustServerCertificate=True;"
+
+volumes:
+  sqlserver_data:
